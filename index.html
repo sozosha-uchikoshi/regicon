@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レジコン（試作品）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: やさしく、ゆっくり。先生がQRから開いて1画面ずつ読める試作品
+   IDEA: 本物のスマホアプリ（スーパーのアプリに入ったレジコン）と店員さんのアプリ
+   PICTURE: スマホそのもの（390×844）。Figma「レジコン UI・UX」の9画面と同じ
+   COLOUR and TYPE: 紺#1f3b70＝機械、オレンジ#e8692a＝人、強調#d04a1f＋黄色マーカー。ロゴDela Gothic One、見出しZen Maru Gothic、本文Noto Sans JP
+   LAYOUT: パソコンでは画面中央にスマホ、下に「次へ」。スマホで開いたらアプリが画面いっぱい */
+:root{color-scheme:light dark;--navy:#1f3b70;--orange:#e8692a;--em:#d04a1f;--mk:#ffe680;--sky:#e8f4fc;--skyb:#7cc0e8;--green:#2fb36a;--paper:#f6f8fb;
+  --bg:light-dark(#eaf2fb,#0f1c2e);--fg:light-dark(#1f3b70,#e6eef8);--sub:light-dark(#4a5f7a,#afc0d6);--bar:light-dark(#fff,#16263c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.zen{font-family:"Zen Maru Gothic","Noto Sans JP",sans-serif;font-weight:700}
+.logo{font-family:"Dela Gothic One","Zen Maru Gothic",sans-serif;font-weight:400;letter-spacing:.02em}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--em);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 表紙 */
+.cover{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:32px 20px;text-align:center}
+.tag{border:2px solid var(--em);color:var(--em);border-radius:999px;padding:3px 16px;font-size:16px;background:light-dark(#fff,transparent)}
+.brandbig{display:flex;align-items:center;gap:14px;font-size:clamp(48px,9vw,84px);color:var(--orange);line-height:1}
+.brandbig svg{width:1em;height:1em}
+.lead{margin:0;font-size:clamp(17px,2.4vw,21px);max-width:30em;text-wrap:balance}
+.lead b{color:var(--em);background:linear-gradient(transparent 55%,var(--mk) 55%)}
+.covbtns{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}
+.snd{border:2px solid var(--navy);background:var(--bar);border-radius:999px;padding:10px 22px;min-height:52px;font-size:18px}
+.snd[aria-pressed=true]{background:var(--navy);color:#fff}
+.start{border:0;border-radius:999px;background:var(--orange);color:#fff;font-size:22px;padding:12px 40px;min-height:56px;box-shadow:0 6px 0 rgba(232,105,42,.25)}
+.jump{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;font-size:15px;color:var(--sub)}
+.jump button{border:0;background:none;text-decoration:underline;padding:6px;min-height:44px;color:var(--fg)}
+.small{font-size:13px;color:var(--sub);margin:0}
+</style>
+</head>
+<body>
+<main class="cover" id="cover">
+  <span class="tag">サンプル（試作品）</span>
+  <div class="brandbig logo" role="img" aria-label="レジコン">
+    <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 36a16 16 0 0 1 32 0z" fill="#e8692a"/><rect x="4" y="37" width="40" height="6" rx="3" fill="#1f3b70"/><circle cx="24" cy="15" r="3.5" fill="#1f3b70"/><path d="M36 10q4 4 4 9" stroke="#1f3b70" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <span>レジコン</span>
+  </div>
+  <p class="lead zen"><b>スマホに話すだけ</b>で、機械にも人にも助けてもらえるレジコンシェルジュ</p>
+  <div class="covbtns">
+    <button class="snd zen" id="sndBig" aria-pressed="false">🔊 音を出す</button>
+    <button class="start zen" id="startBtn">はじめる ▶</button>
+  </div>
+  <div class="jump"><span>見たいところから：</span><button id="jumpC">お客様のアプリ（6画面）</button><button id="jumpS">店員さんのアプリ（3画面）</button></div>
+  <p class="small">画面・値段・時刻はサンプルです</p>
+</main>
+
+<style>
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 16px 6px;overflow:hidden}
+.fitbox{position:relative}
+.dev{position:absolute;left:0;top:0;transform-origin:top left}
+.frame{background:#15181d;border-radius:62px;padding:12px;box-shadow:0 18px 40px rgba(15,28,46,.25)}
+.frame.st{background:var(--orange)}
+.ph{width:390px;height:844px;background:var(--paper);color:#1d2a3d;border-radius:50px;overflow:hidden;display:flex;flex-direction:column;position:relative;font-size:14px;cursor:pointer}
+.frame.st .ph{background:#fff8f3}
+.sb{height:46px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 4px;font-weight:700;font-size:13px}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:18px;background:#15181d}
+.body{flex:1;display:flex;flex-direction:column;gap:12px;padding:6px 16px 22px}
+.apphd .sup{font-size:11px;color:#5d6b80}
+.apphd .nm{display:flex;align-items:center;gap:6px;font-size:22px;color:var(--orange);line-height:1.1}
+.apphd svg{width:22px;height:22px}
+.sthd{background:var(--orange);color:#fff;border-radius:14px;display:flex;justify-content:space-between;align-items:center;padding:9px 14px}
+.sthd .logo{font-size:19px}.sthd small{font-size:11px;font-weight:700}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:#fff;border:1px solid #dfe6ef;border-radius:999px;padding:3px 12px;font-size:11px;font-weight:700}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+.card{background:#fff;border:1px solid #e1e7ef;border-radius:16px;padding:14px 16px}
+.lb{display:block;font-size:11px;color:#5d6b80;font-weight:700;margin-bottom:4px}
+.voice{background:var(--sky);border:2px solid var(--skyb);border-radius:16px;padding:12px 16px}
+.voice .lb{color:var(--navy)}
+.big{font-size:17px;font-weight:700;line-height:1.5;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+.mk{display:inline-block;margin-top:6px;background:var(--mk);color:var(--em);font-weight:700;padding:1px 6px;border-radius:3px;font-size:14px}
+.alert{border:2px solid var(--orange);background:#fff3ec;color:var(--em);border-radius:12px;padding:8px 12px;font-weight:700;font-size:13px}
+.you{align-self:flex-end;background:var(--navy);color:#fff;border-radius:16px 16px 4px 16px;padding:8px 16px;text-align:center}
+.you small{display:block;font-size:10px;opacity:.75}.you b{font-size:16px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;justify-content:space-between;padding:4px 0;font-size:13px;white-space:nowrap}
+.rows li.hl{background:#fff6c7;border-radius:4px;padding-inline:4px}
+.tot{display:flex;justify-content:space-between;border-top:1px solid #e1e7ef;margin-top:6px;padding-top:8px;font-weight:700;font-size:16px}
+.mic{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;font-weight:700}
+.mic span{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--navy)}
+.mic.on span{background:var(--orange);box-shadow:0 0 0 6px rgba(232,105,42,.25);animation:p 1.4s ease-in-out infinite}
+.mic.on{color:var(--orange)}
+@keyframes p{50%{box-shadow:0 0 0 12px rgba(232,105,42,.08)}}
+.mic svg{width:24px;height:24px}
+.foot{font-size:10.5px;color:#6b778a;text-align:center}
+.btn{display:block;width:100%;border-radius:12px;padding:11px;text-align:center;font-weight:700;font-size:15px;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+.btn.navy{background:var(--navy);color:#fff}.btn.or{background:var(--orange);border-color:var(--orange);color:#fff}.btn.gr{background:var(--green);border-color:var(--green);color:#fff}
+.end{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.qr{display:grid;place-items:center;gap:10px;text-align:center;padding:18px 16px}
+.qr svg{width:96px;height:96px}
+.come{border:2px solid var(--orange);background:#fff3ec;border-radius:16px;text-align:center;padding:18px 14px}
+.come .av{width:58px;height:58px;border-radius:50%;background:var(--orange);display:grid;place-items:center;margin:0 auto 8px}
+.come .av svg{width:32px;height:32px}
+.ok{border:2px solid #9fdcb9;background:#effaf3;color:#1d8a4b;border-radius:16px;text-align:center;padding:10px;font-weight:700}
+.ok small{display:block;color:#4b6b58;font-weight:400;font-size:11px}
+.q{border:2px solid var(--navy);border-radius:16px;padding:12px 14px;background:#fff}
+.q .two{display:flex;gap:8px;margin-top:8px}.q .btn{padding:7px;font-size:14px}
+.callc{background:var(--orange);color:#fff;border-radius:16px;padding:14px 16px}
+.callc .lb{color:#fff}
+.callc .no{font-size:40px;line-height:1.15}
+.no2{font-size:22px;color:var(--orange);line-height:1.2}
+.hint{background:#fff8d9;border:2px solid #f3d36b;border-radius:16px;padding:12px 14px}
+.hint p{margin:0;background:var(--mk);color:var(--em);font-weight:700;font-size:15px;line-height:1.6;padding:6px 8px;border-radius:4px}
+.log li{display:grid;grid-template-columns:44px 30px minmax(0,1fr) 30px;gap:4px;padding:8px 0;border-bottom:1px solid #eef1f5;font-size:12px}
+.log b{color:var(--orange)}.log em{font-style:normal;text-align:right;color:#6b778a}
+</style>
+<section class="stage" id="stage" hidden>
+  <div class="fitbox" id="fitbox"><div class="dev" id="dev"></div></div>
+</section>
+
+<style>
+.ctrl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:6px 16px 16px}
+.ctrl .cnt{font-size:15px;color:var(--fg);font-weight:700}
+.ctrl .note{font-size:13px;color:var(--sub)}
+.ctrl .snd{min-height:44px;padding:6px 16px;font-size:15px}
+.nav{border:2px solid var(--navy);background:var(--bar);border-radius:999px;min-height:44px;padding:6px 16px;font-size:15px}
+.next{border:0;border-radius:999px;background:var(--orange);color:#fff;padding:8px 26px;min-height:44px;font-size:17px}
+body.shot{background:transparent}body.shot .ctrl{display:none}body.shot .stage{padding:30px;overflow:visible}
+@media (max-width:600px){
+  body{height:auto;min-height:100%}
+  .stage{display:block;padding:0;overflow:visible}
+  .fitbox{width:auto!important;height:auto!important}
+  .dev{position:static;transform:none!important}
+  .frame,.frame.st{padding:0;background:none;box-shadow:none;border-radius:0}
+  .ph{width:100%;height:auto;min-height:calc(100dvh - 118px);border-radius:0;font-size:15px}
+  .sb,.island{display:none}
+  .body{padding-top:14px}
+  .ctrl{position:sticky;bottom:0;background:var(--bg);padding:8px 10px 12px;gap:8px;box-shadow:0 -1px 0 rgba(31,59,112,.12)}
+  .ctrl .note{order:9;width:100%;text-align:center;font-size:12px}
+}
+</style>
+<nav class="ctrl" id="ctrl" hidden>
+  <button class="nav zen" id="homeBtn">表紙</button>
+  <span class="cnt zen" id="cnt"></span>
+  <button class="snd zen" id="sndSmall" aria-pressed="false">🔊 音を出す</button>
+  <button class="next zen" id="nextBtn">次へ ▶</button>
+  <span class="note">※デモ用。画面をタップしても次へ進みます</span>
+</nav>
+
+<script>
+{
+const BELL='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 36a16 16 0 0 1 32 0z" fill="#e8692a"/><rect x="4" y="37" width="40" height="6" rx="3" fill="#1f3b70"/><circle cx="24" cy="15" r="3.5" fill="#1f3b70"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const PERSON='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8" fill="#fff"/><path d="M9 42a15 15 0 0 1 30 0z" fill="#fff"/></svg>';
+const QR='<svg viewBox="0 0 96 96" aria-hidden="true"><g fill="none" stroke="#e8692a" stroke-width="5" stroke-linecap="round"><path d="M6 24V6h18M72 6h18v18M90 72v18H72M24 90H6V72"/></g><g fill="#1f3b70"><rect x="26" y="26" width="16" height="16" rx="2"/><rect x="54" y="26" width="16" height="16" rx="2"/><rect x="26" y="54" width="16" height="16" rx="2"/><rect x="54" y="54" width="7" height="7"/><rect x="63" y="63" width="7" height="7"/><rect x="54" y="63" width="7" height="7" opacity=".5"/><rect x="63" y="54" width="7" height="7" opacity=".5"/></g><g fill="#fff"><rect x="31" y="31" width="6" height="6"/><rect x="59" y="31" width="6" height="6"/><rect x="31" y="59" width="6" height="6"/></g></svg>';
+const head='<div class="apphd"><div class="sup">スーパーのアプリ</div><div class="nm logo">'+BELL+'レジコン</div></div>';
+const link='<span class="pill"><i></i>3番レジとつながっています</span>';
+const voice=(t,m,lb)=>`<div class="voice"><span class="lb">🔊 レジの声（文字でも表示）</span>${lb?`<span class="lb" style="color:#5d6b80">${lb}</span>`:''}<p class="big">${t}</p>${m?`<span class="mk">${m}</span>`:''}</div>`;
+const shd='<div class="sthd"><span class="logo">レジコン</span><small>店員さんのアプリ</small></div>';
+/* Figma「レジコン UI・UX」の9画面（お客様1〜6、店員さん1〜3）と同じ言葉 */
+const S=[
+ {id:'c1',f:'お客様のアプリ',n:'① つなぐ',say:'3番レジとつながりました。話すだけで会計できます。',h:()=>head+
+  `<div class="card qr"><span class="lb">レジとつなぐ</span>${QR}<p class="big" style="font-size:14px">レジの画面のQRを読むか、<wbr>スマホをかざすだけ</p></div>`+
+  voice('3番レジとつながりました。','話すだけで会計できます')+
+  '<div class="end"><span class="btn navy">QRを読む</span><span class="btn">レジにかざす</span></div>'},
+ {id:'c2',f:'お客様のアプリ',n:'② 話して会計',say:'袋を1枚入れました。',h:()=>head+link+
+  '<div class="you"><small>あなた</small><b>「袋1枚ください」</b></div>'+voice('袋を1枚入れました。')+
+  '<div class="card"><span class="lb">お買い物</span><ul class="rows"><li><span>牛乳</span><span>198円</span></li><li><span>バナナ</span><span>258円</span></li><li class="hl"><span>袋（1枚）</span><span>5円</span></li></ul><div class="tot"><span>合計</span><span>461円</span></div></div>'+
+  `<div class="mic on"><span>${MIC}</span>聞いています…</div><div class="foot">商品の数や袋のことを話してください</div>`},
+ {id:'c3',f:'お客様のアプリ',n:'③ 止まった理由',say:'袋の中の重さが合いません。よくあることですよ。最後に入れた商品を、袋の奥まで入れてください。',h:()=>head+link+
+  '<div class="alert">！ レジがいったん止まりました</div>'+voice('袋の中の重さが合いません。','よくあることですよ','止まった理由')+
+  '<div class="card"><span class="lb">こうすれば大丈夫</span><p style="margin:0">最後に入れた商品を、<wbr>袋の奥まで入れてください。</p></div>'+
+  `<div class="mic"><span>${MIC}</span>スマホに話す</div><div class="foot">10秒たつと「店員さんを呼びますか？」と聞きます</div>`},
+ {id:'c4',f:'お客様のアプリ',n:'④ 10秒でひと声',say:'お手伝いしましょうか？店員さんを呼べます。',h:()=>head+link+
+  '<div class="alert">10秒たったので、声をかけます</div>'+voice('お手伝いしましょうか？','店員さんを呼べます')+
+  '<div class="end"><span class="btn or" data-go="c5">はい</span><span class="btn" data-go="c4b">いいえ、自分でやってみる</span><div class="foot">「はい」と話してもOKです</div></div>'},
+ {id:'c4b',f:'お客様のアプリ',n:'④\' 自分でやってみる',branch:1,next:'c6',say:'わかりました。最後に入れた商品を、袋の奥まで入れると、つづけられます。困ったら、店員さん、と話してください。',h:()=>head+link+
+  '<div class="you"><small>あなた</small><b>「いいえ、自分でやってみる」</b></div>'+
+  voice('わかりました。最後に入れた商品を、<wbr>袋の奥まで入れると、<wbr>つづけられます。','困ったら「店員さん」と話してください')+
+  '<div class="card"><span class="lb">こうすれば大丈夫</span><p style="margin:0">最後に入れた商品を、<wbr>袋の奥まで入れてください。</p></div>'+
+  `<div class="mic"><span>${MIC}</span>スマホに話す</div><div class="foot">レジからの声かけは、これで終わりです</div>`},
+ {id:'c5',f:'お客様のアプリ',n:'⑤ 店員さんが来る',say:'袋の中の重さのことは、店員さんに伝えました。そのままお待ちください。',h:()=>head+link+
+  `<div class="come"><div class="av">${PERSON}</div><p class="big zen">店員さんが<br>向かっています</p><span class="mk">理由は伝えてあります</span></div>`+
+  voice('袋の中の重さのことは、店員さんに伝えました。そのままお待ちください。')+
+  '<div class="foot" style="margin-top:auto">同じことを、もう一度説明しなくて大丈夫です</div>'},
+ {id:'c6',f:'お客様のアプリ',n:'⑥ 支払い',say:'スマホをかざしてください。',h:()=>head+link+
+  '<div class="card"><span class="lb">お支払い</span><div class="tot" style="border:0;margin:0;padding:0"><span>合計（3点）</span><span>461円</span></div></div>'+
+  voice('スマホをかざしてください。')+
+  '<div class="card"><b>🔒 暗証番号は声に出しません</b><div class="foot" style="text-align:left">必要なときは、画面で入力します</div></div>'+
+  '<div class="ok">✓ お支払いが終わりました<small>ありがとうございました</small></div>'+
+  '<div class="q"><b>止まった理由はわかりましたか？</b><div class="two"><span class="btn navy">はい</span><span class="btn">いいえ</span></div><div class="foot">タップだけで答えられます（止まった人だけに聞きます）</div></div>'},
+ {id:'s1',f:'店員さんのアプリ',n:'① 呼び出し',st:1,say:'3番レジ。袋の中の重さが合いません。お客様が、はい、と答えました。',h:()=>shd+
+  '<div class="callc"><span class="lb">🔊 呼び出し（声でもお知らせ）</span><div class="no logo">3番レジ</div><small>お客様が「はい」と答えました</small></div>'+
+  '<div class="card"><span class="lb">止まった理由</span><p class="big">袋の中の重さが合わない</p></div>'+
+  '<div class="voice"><span class="lb">お客様に伝えてあること</span><p style="margin:0">「理由は店員さんに伝えてあります」</p></div>'+
+  '<div class="end"><span class="btn or">向かいます</span></div>'},
+ {id:'s2',f:'店員さんのアプリ',n:'② 理由とひと言の例',st:1,say:'',h:()=>shd+
+  '<div class="card"><div class="no2 logo">3番レジ</div><b>袋の中の重さが合わない</b></div>'+
+  '<div class="hint"><span class="lb">お客様へのひと言の例</span><p>「最後の商品を袋の奥に入れれば大丈夫ですよ。よくあることです」</p><div class="foot" style="text-align:left;margin-top:6px">新人さんでも、同じひと言が言えます</div></div>'+
+  '<div class="card"><span class="lb">直し方</span>① 袋の中の商品を奥まで入れる<br>② レジの画面で「つづける」を押す</div>'+
+  '<div class="end"><span class="btn gr">解決した</span></div>'},
+ {id:'s3',f:'店員さんのアプリ',n:'③ 記録',st:1,say:'',h:()=>shd+
+  '<div class="card"><span class="lb">今日の記録（サンプル）</span><p class="big zen" style="font-size:20px">呼び出し 5回</p><span class="mk" style="font-size:12px">いちばん多い理由：袋の中の重さ</span></div>'+
+  '<div class="card"><ul class="rows log">'+[['10:12','3番','袋の中の重さ','1分'],['10:48','1番','年齢の確認','2分'],['11:05','3番','袋の中の重さ','1分'],['11:31','2番','バーコードが読めない','3分'],['11:52','3番','袋の中の重さ','1分']].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span><em>${r[3]}</em></li>`).join('')+'</ul></div>'+
+  '<div class="foot" style="margin-top:auto">お店の改善（袋の置き場所・新人の練習）に使えます</div>'}
+];
+const $=id=>document.getElementById(id);
+let i=0,sound=false,shot=false;
+function render(){
+  const s=S[i];
+  $('cover').hidden=true;$('stage').hidden=false;$('ctrl').hidden=false;
+  $('dev').innerHTML=`<div class="frame${s.st?' st':''}"><div class="ph" id="ph" role="button" tabindex="0" aria-label="${s.f} ${s.n}（タップで次へ）"><div class="island"></div><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="body">${s.h()}</div></div></div>`;
+  const main=S.filter(x=>!x.branch),pos=s.branch?(main.indexOf(S[i-1])+1)+'\'':main.indexOf(s)+1;
+  $('cnt').textContent=`${s.f} ${s.n}（${pos}/${main.length}）`;
+  $('nextBtn').textContent=i===S.length-1?'表紙へ ▶':'次へ ▶';
+  $('ph').addEventListener('click',e=>{const t=e.target.closest('[data-go]');t?go(S.indexOf(byId(t.dataset.go))):fwd()});
+  fit();
+}
+const byId=id=>S.find(x=>x.id===id);
+function fwd(){const s=S[i];if(s.next){go(S.indexOf(byId(s.next)));return}let n=i+1;while(S[n]&&S[n].branch)n++;go(n)}
+function fit(){
+  const box=$('fitbox'),dev=$('dev'),el=dev.firstElementChild;if(!el)return;
+  if(matchMedia('(max-width:600px)').matches){box.style.width=box.style.height='';dev.style.transform='';return}
+  dev.style.transform='none';
+  const W=el.offsetWidth,H=el.offsetHeight;let k=1;
+  if(!shot){const st=$('stage');k=Math.min((st.clientWidth-32)/W,(st.clientHeight-20)/H,1)}
+  dev.style.transform=`scale(${k})`;box.style.width=W*k+'px';box.style.height=H*k+'px';
+}
+function say(t){
+  if(!sound||!t||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.95;
+    const v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+function home(){$('stage').hidden=true;$('ctrl').hidden=true;$('cover').hidden=false;try{speechSynthesis.cancel()}catch(e){}}
+function go(n){if(n>=S.length){home();return}i=Math.max(0,n);render();say(S[i].say);scrollTo(0,0)}
+function setSound(on){
+  sound=on;for(const b of [$('sndBig'),$('sndSmall')]){b.setAttribute('aria-pressed',String(on));b.textContent=on?'🔊 音が出ます':'🔊 音を出す'}
+  if(!on){try{speechSynthesis.cancel()}catch(e){}}
+}
+$('sndBig').addEventListener('click',()=>{setSound(!sound);if(sound)say('音が出ます')});
+$('sndSmall').addEventListener('click',()=>{setSound(!sound);if(sound)say(S[i].say)});
+$('startBtn').addEventListener('click',()=>go(0));
+$('jumpC').addEventListener('click',()=>go(0));
+$('jumpS').addEventListener('click',()=>go(S.indexOf(byId('s1'))));
+$('nextBtn').addEventListener('click',fwd);
+$('homeBtn').addEventListener('click',home);
+addEventListener('keydown',e=>{if($('stage').hidden)return;
+  if(e.key==='ArrowRight'||((e.key==='Enter'||e.key===' ')&&e.target.id==='ph')){e.preventDefault();fwd()}
+  if(e.key==='ArrowLeft'&&i>0){let n=i-1;if(S[n].branch&&!S[i].branch)n--;go(n)}});
+addEventListener('resize',fit);
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+function fromHash(){
+  const m=location.hash.slice(1).match(/^(shot-)?([cs]\d[b]?)$/);if(!m)return;
+  shot=!!m[1];document.body.classList.toggle('shot',shot);
+  const n=S.findIndex(s=>s.id===m[2]);if(n>=0){i=n;render()}
+}
+addEventListener('hashchange',fromHash);fromHash();
+if(document.fonts)document.fonts.ready.then(fit);
+}
+</script>
+</body>
+</html>

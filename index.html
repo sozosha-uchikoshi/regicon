@@ -275,19 +275,32 @@ function fit(){
   if(!shot){const st=$('stage');k=Math.min((st.clientWidth-32)/W,(st.clientHeight-20)/H,1)}
   dev.style.transform=`scale(${k})`;box.style.width=W*k+'px';box.style.height=H*k+'px';
 }
-function say(t){
-  if(!sound||!t||!('speechSynthesis' in window))return;
+const AUD_BASE='https://d8j0ntlcm91z4.cloudfront.net/user_3G9ZxfVS1ImmZVifHvVh28oT03l/';
+const AUD={'_on':'hf_20261216_052102_8b05eb4d-e0d9-4bea-adec-9e0e8c051220.mp3',c1:'hf_20261216_052101_693e7218-a3fd-483a-9b03-9ac793677b40.mp3',c2:'hf_20261216_052126_0724e7e1-9b9a-47da-919d-cc3ea0b3fa1d.mp3',c3:'hf_20261216_051054_49f6ebad-3c15-4c68-92a6-cf1ba4bb9f29.mp3',c4:'hf_20261216_052127_7557951e-bbef-4da4-b87e-698607e0ac55.mp3',c4b:'hf_20261216_052151_2851b6bb-ddb0-434e-bfca-a67d9768c1fe.mp3',c5:'hf_20261216_052204_776fac15-47fc-42f7-ba1f-55bc16e7861a.mp3',c6:'hf_20261216_052221_4b29b1d5-8c08-4ca4-9c71-f73e298dd769.mp3',s1:'hf_20261216_052226_cbadd356-1976-4da4-8b45-d89dd12b55e9.mp3'};
+const audCache={};let cur=null;
+function aud(k){if(!AUD[k])return null;if(!audCache[k]){const a=new Audio(AUD_BASE+AUD[k]);a.preload='auto';audCache[k]=a}return audCache[k]}
+function stopAll(){try{if(cur){cur.pause();cur.currentTime=0}}catch(e){}cur=null;try{speechSynthesis.cancel()}catch(e){}}
+function tts(t){
+  if(!t||!('speechSynthesis' in window))return;
   try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.95;
     const v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
 }
-function home(){$('stage').hidden=true;$('ctrl').hidden=true;$('cover').hidden=false;try{speechSynthesis.cancel()}catch(e){}}
-function go(n){if(n>=S.length){home();return}i=Math.max(0,n);render();say(S[i].say);scrollTo(0,0)}
+function say(k,t){
+  if(!sound||!t)return;stopAll();
+  const a=aud(k);if(!a){tts(t);return}
+  cur=a;let fell=false;const fb=()=>{if(!fell&&cur===a){fell=true;tts(t)}};
+  a.onerror=fb;try{a.currentTime=0}catch(e){}
+  const p=a.play();if(p&&p.catch)p.catch(fb);
+}
+function preload(){for(const k in AUD)aud(k)}
+function home(){$('stage').hidden=true;$('ctrl').hidden=true;$('cover').hidden=false;stopAll()}
+function go(n){if(n>=S.length){home();return}i=Math.max(0,n);render();say(S[i].id,S[i].say);scrollTo(0,0)}
 function setSound(on){
   sound=on;for(const b of [$('sndBig'),$('sndSmall')]){b.setAttribute('aria-pressed',String(on));b.textContent=on?'🔊 音が出ます':'🔊 音を出す'}
-  if(!on){try{speechSynthesis.cancel()}catch(e){}}
+  if(on)preload();else stopAll()
 }
-$('sndBig').addEventListener('click',()=>{setSound(!sound);if(sound)say('音が出ます')});
-$('sndSmall').addEventListener('click',()=>{setSound(!sound);if(sound)say(S[i].say)});
+$('sndBig').addEventListener('click',()=>{setSound(!sound);if(sound)say('_on','音が出ます')});
+$('sndSmall').addEventListener('click',()=>{setSound(!sound);if(sound)say(S[i].id,S[i].say)});
 $('startBtn').addEventListener('click',()=>go(0));
 $('jumpC').addEventListener('click',()=>go(0));
 $('jumpS').addEventListener('click',()=>go(S.indexOf(byId('s1'))));

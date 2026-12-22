@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レジコン（試作品）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* v3（12/22・質問345）：レジの声を画面の主役に（文字23→34px、にっこり顔46→92px）。まんなかの空きを埋めた。言葉は増やしていない */
+/* v2（12/18）：「40〜60代が焦っていても、ひと目でわかる」を軸に見た目を作り込み
+   - 文字を大きく：本文16px、いちばん小さい文字も13px（v1は10〜11px）
+   - 1画面の言葉を減らす（同じことを2回言わない）
+   - 状態を色で見分ける：つながっている／終わった＝緑、止まった＝オレンジ、レジの声＝水色
+   - レジの声の欄に、表紙のにっこり顔のレジを小さく入れる
+   COLOUR and TYPE: 紺#1f3b70＝機械、オレンジ#e8692a＝人・注意、強調#d04a1f＋黄色マーカー。ロゴDela Gothic One、見出しZen Maru Gothic、本文Noto Sans JP */
+:root{color-scheme:light;--navy:#1f3b70;--orange:#e8692a;--em:#d04a1f;--mk:#ffe680;--sky:#e8f4fc;--skyb:#7cc0e8;--green:#2fb36a;--greend:#1d8a4b;--paper:#f6f8fb;
+  --bg:#eaf2fb;--fg:#1f3b70;--sub:#4a5f7a;--bar:#fff}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 "Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+.zen{font-family:"Zen Maru Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-weight:700}
+.logo{font-family:"Dela Gothic One","Zen Maru Gothic","Noto Sans CJK JP",sans-serif;font-weight:400;letter-spacing:.02em}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid var(--em);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* 表紙 */
+.cover{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px 18px 16px;text-align:center;
+  background:radial-gradient(120% 60% at 50% 42%,#fff 0%,#f3f8fd 45%,var(--bg) 100%)}
+.ctop{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}
+.tag{border:2px solid var(--em);color:var(--em);border-radius:999px;padding:1px 12px;font-size:14px;font-weight:700;background:#fff}
+.brand{display:flex;align-items:center;gap:8px;font-size:34px;line-height:1}
+.brand img{width:40px;height:40px;border-radius:10px}
+.brand .a{color:var(--navy)}.brand .b{color:var(--orange)}
+.hl{margin:0;font-size:30px;line-height:1.32;color:var(--navy);letter-spacing:.01em}
+.hl em{font-style:normal;color:var(--em);background:linear-gradient(transparent 60%,var(--mk) 60%);padding:0 2px}
+.hero{position:relative;width:min(330px,100%);margin:2px auto 0}
+.bubble{position:relative;margin:0 auto 6px;width:max-content;max-width:100%;background:#fff;border:3px solid var(--navy);border-radius:20px;padding:8px 16px;
+  font-size:18px;line-height:1.45;color:var(--navy);box-shadow:0 4px 0 rgba(31,59,112,.12)}
+.bubble b{color:var(--em)}
+.bubble::after{content:"";position:absolute;left:50%;bottom:-13px;width:20px;height:20px;background:#fff;border-right:3px solid var(--navy);border-bottom:3px solid var(--navy);transform:translateX(-50%) rotate(45deg);border-bottom-right-radius:4px}
+.chara{display:block;width:220px;height:auto;margin:0 auto;animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-4px)}}
+.micbtn{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:6px}
+.micbtn .ring{width:80px;height:80px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(232,105,42,.18),0 6px 0 rgba(232,105,42,.28);animation:ring 1.8s ease-in-out infinite}
+.micbtn svg{width:38px;height:38px}
+.micbtn .lb{font-size:20px;color:var(--orange)}
+@keyframes ring{50%{box-shadow:0 0 0 14px rgba(232,105,42,.08),0 6px 0 rgba(232,105,42,.28)}}
+.ex{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.ex span.c{background:#fff;border:1.5px solid #c9d8ea;border-radius:999px;padding:3px 12px;color:var(--navy);font-weight:700;font-size:15px}
+.cbot{display:flex;align-items:center;justify-content:center;gap:4px 10px;flex-wrap:wrap;font-size:14px;color:var(--sub)}
+.snd{border:2px solid var(--navy);background:var(--bar);border-radius:999px;padding:6px 16px;min-height:44px;font-size:16px}
+.snd[aria-pressed=true]{background:var(--navy);color:#fff}
+.jump button{border:0;background:none;text-decoration:underline;padding:6px 4px;min-height:44px;color:var(--fg);font-size:14px}
+.small{font-size:13px;color:var(--sub);margin:0}
+@media (min-width:601px){.cover{gap:14px}.hl{font-size:36px}.chara{width:250px}}
+body.covershot .cover{min-height:100vh}
+</style>
+</head>
+<body>
+<main class="cover" id="cover">
+  <div class="ctop"><span class="tag">サンプル（試作品）</span>
+    <div class="brand logo" role="img" aria-label="レジコン"><img src="data:image/png;base64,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" alt=""><span><span class="a">レジ</span><span class="b">コン</span></span></div>
+  </div>
+  <h1 class="hl zen">話すだけで、<br>レジが<em>やさしく</em><br>教えてくれる。</h1>
+  <div class="hero">
+    <div class="bubble zen">止まっても、<b>だいじょうぶ。</b><br>理由を教えますよ</div>
+    <svg class="chara" viewBox="0 0 240 200" role="img" aria-label="にっこり顔のレジ">
+      <ellipse cx="120" cy="190" rx="78" ry="8" fill="#1f3b70" opacity=".12"/>
+      <path d="M52 132 Q30 120 26 96" stroke="#1f3b70" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <circle cx="25" cy="90" r="10" fill="#fff" stroke="#1f3b70" stroke-width="5"/>
+      <rect x="44" y="118" width="152" height="66" rx="18" fill="#fff" stroke="#1f3b70" stroke-width="6"/>
+      <rect x="96" y="140" width="48" height="10" rx="5" fill="#1f3b70"/>
+      <rect x="62" y="160" width="22" height="8" rx="4" fill="#7cc0e8"/>
+      <rect x="58" y="14" width="124" height="104" rx="24" fill="#1f3b70"/>
+      <rect x="70" y="26" width="100" height="80" rx="16" fill="#e8f4fc"/>
+      <path d="M93 60 q7 -9 14 0" stroke="#1f3b70" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M133 60 q7 -9 14 0" stroke="#1f3b70" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <ellipse cx="88" cy="76" rx="8" ry="5" fill="#e8692a" opacity=".45"/>
+      <ellipse cx="152" cy="76" rx="8" ry="5" fill="#e8692a" opacity=".45"/>
+      <path d="M106 74 q14 16 28 0" stroke="#1f3b70" stroke-width="5" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M192 40 q10 12 0 24" stroke="#e8692a" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M204 30 q18 22 0 44" stroke="#7cc0e8" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <path d="M202 181 a17 17 0 0 1 34 0z" fill="#e8692a"/>
+      <rect x="198" y="180" width="42" height="6" rx="3" fill="#1f3b70"/>
+      <circle cx="219" cy="161" r="3.5" fill="#1f3b70"/>
+    </svg>
+  </div>
+  <button class="micbtn zen" id="startBtn" aria-label="話しかけてみる（試作品をはじめる）">
+    <span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
+    <span class="lb">話しかけてみる ▶</span>
+  </button>
+  <div class="ex"><span>たとえば</span><span class="c">「袋1枚ください」</span><span class="c">「なんで止まったの？」</span></div>
+  <div class="cbot">
+    <button class="snd zen" id="sndBig" aria-pressed="false">🔊 音を出す</button>
+    <span class="jump"><button id="jumpC">お客様のアプリ</button>／<button id="jumpS">店員さんのアプリ</button></span>
+  </div>
+  <p class="small">画面・値段・時刻はサンプルです</p>
+</main>
+
+<style>
+.stage{flex:1;display:flex;align-items:center;justify-content:center;padding:14px 16px 6px;overflow:hidden}
+.fitbox{position:relative}
+.dev{position:absolute;left:0;top:0;transform-origin:top left}
+.frame{background:#15181d;border-radius:62px;padding:12px;box-shadow:0 18px 40px rgba(15,28,46,.25)}
+.frame.st{background:var(--orange)}
+.ph{width:390px;height:844px;background:var(--paper);color:#1d2a3d;border-radius:50px;overflow:hidden;display:flex;flex-direction:column;position:relative;font-size:16px;cursor:pointer}
+.frame.st .ph{background:#fff8f3}
+.sb{height:46px;display:flex;justify-content:space-between;align-items:flex-end;padding:0 28px 4px;font-weight:700;font-size:14px}
+.island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;border-radius:18px;background:#15181d}
+.body{flex:1;display:flex;flex-direction:column;gap:12px;padding:8px 18px 24px}
+/* ヘッダー */
+.apphd{display:flex;align-items:center;justify-content:space-between}
+.apphd .nm{display:flex;align-items:center;gap:6px;font-size:24px;color:var(--orange);line-height:1.1}
+.apphd .nm svg{width:24px;height:24px}
+.apphd .sup{font-size:13px;color:#5d6b80;font-weight:700}
+.sthd{background:var(--orange);color:#fff;border-radius:14px;display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.sthd .logo{font-size:21px}.sthd small{font-size:14px;font-weight:700}
+/* 状態の帯（色で見分ける） */
+.state{display:flex;align-items:center;gap:8px;border-radius:12px;padding:8px 14px;font-weight:700;font-size:16px;line-height:1.35}
+.state i{flex:none;width:12px;height:12px;border-radius:50%;background:currentColor}
+.state.ok{background:#e9f8ef;color:var(--greend);border:2px solid #9fdcb9}
+.state.stop{background:#fff1e8;color:var(--em);border:2px solid var(--orange)}
+.state.stop i{animation:blink 1.2s ease-in-out infinite}
+@keyframes blink{50%{opacity:.25}}
+.card{background:#fff;border:1px solid #dbe3ee;border-radius:16px;padding:14px 16px}
+.lb{display:block;font-size:13px;color:#5d6b80;font-weight:700;margin-bottom:4px}
+.micbtn .lb{display:inline;margin:0;font-size:20px;color:var(--orange)}
+/* レジの声（水色）：にっこり顔のレジが話す */
+.voice{background:var(--sky);border:2px solid var(--skyb);border-radius:18px;padding:12px 16px 14px}
+.vh{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.vh svg{flex:none;width:46px;height:40px}
+.vh span{font-size:16px;font-weight:700;color:var(--navy);line-height:1.2}
+.vh small{display:block;font-size:13px;font-weight:500;color:#5d6b80}
+.vh .why{margin-left:auto;background:var(--orange);color:#fff;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.big{font-size:23px;font-weight:700;line-height:1.5;margin:0;word-break:keep-all;overflow-wrap:anywhere;color:#14233b}
+.mk{display:inline-block;margin-top:8px;background:var(--mk);color:var(--em);font-weight:700;padding:2px 8px;border-radius:4px;font-size:18px}
+.you{align-self:flex-end;background:var(--navy);color:#fff;border-radius:18px 18px 4px 18px;padding:8px 18px;text-align:center}
+.you small{display:block;font-size:13px;opacity:.8}.you b{font-size:18px}
+.rows{list-style:none;margin:0;padding:0}
+.rows li{display:flex;justify-content:space-between;padding:4px 0;font-size:16px;white-space:nowrap}
+.rows li.hl{background:#fff6c7;border-radius:4px;padding-inline:6px;font-weight:700}
+.tot{display:flex;justify-content:space-between;border-top:1px solid #e1e7ef;margin-top:6px;padding-top:8px;font-weight:700;font-size:20px}
+.fix{font-size:18px;font-weight:700;line-height:1.5;margin:0}
+.mic{margin-top:auto;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:15px;font-weight:700}
+.mic span{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:var(--navy)}
+.mic.on span{background:var(--orange);box-shadow:0 0 0 6px rgba(232,105,42,.25);animation:p 1.4s ease-in-out infinite}
+.mic.on{color:var(--orange)}
+@keyframes p{50%{box-shadow:0 0 0 12px rgba(232,105,42,.08)}}
+.mic svg{width:28px;height:28px}
+.foot{font-size:13px;color:#56627a;text-align:center;line-height:1.5}
+.btn{display:block;width:100%;border-radius:16px;padding:16px;text-align:center;font-weight:700;font-size:20px;border:2px solid var(--navy);background:#fff;color:var(--navy)}
+.btn.navy{background:var(--navy);color:#fff}.btn.or{background:var(--orange);border-color:var(--orange);color:#fff;font-size:26px;padding:20px}.btn.gr{background:var(--green);border-color:var(--green);color:#fff;font-size:24px;padding:18px}
+.end{margin-top:auto;display:flex;flex-direction:column;gap:10px}
+.qr{display:grid;place-items:center;gap:10px;text-align:center;padding:18px 16px}
+.qr svg{width:104px;height:104px}
+.come{border:2px solid var(--orange);background:#fff3ec;border-radius:18px;text-align:center;padding:20px 14px}
+.come .av{width:64px;height:64px;border-radius:50%;background:var(--orange);display:grid;place-items:center;margin:0 auto 8px}
+.come .av svg{width:36px;height:36px}
+.come .big{font-size:26px}
+.pin{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;color:#3b4a62;padding:0 4px}
+.q{border:2px solid var(--navy);border-radius:16px;padding:12px 14px;background:#fff}
+.q b{font-size:17px}
+.q .two{display:flex;gap:8px;margin-top:8px}.q .btn{padding:10px;font-size:18px}
+.q .btn.sel{background:var(--greend);border-color:var(--greend);color:#fff}.q .btn.dim{background:#fff;color:var(--navy);opacity:.35}
+.callc{background:var(--orange);color:#fff;border-radius:18px;padding:14px 16px}
+.callc .lb{color:#fff;font-size:14px}
+.callc .no{font-size:44px;line-height:1.15}
+.callc small{font-size:15px;font-weight:700}
+.no2{font-size:24px;color:var(--orange);line-height:1.2}
+.hint{background:#fff8d9;border:2px solid #f3d36b;border-radius:16px;padding:12px 14px}
+.hint p{margin:0;background:var(--mk);color:var(--em);font-weight:700;font-size:18px;line-height:1.6;padding:6px 8px;border-radius:4px}
+.steps{margin:0;padding-left:1.4em;font-size:17px;font-weight:500;line-height:1.7}
+.log li{display:grid;grid-template-columns:50px 36px minmax(0,1fr) 34px;gap:4px;padding:8px 0;border-bottom:1px solid #eef1f5;font-size:14px}
+.log b{color:var(--orange)}.log em{font-style:normal;text-align:right;color:#56627a}
+/* v3：レジの声が主役 */
+.voice{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:16px 18px}
+.vh{gap:14px;margin:0;flex-wrap:wrap}
+.vh svg{width:92px;height:80px}
+.vh span{font-size:20px}.vh small{font-size:14px}
+.vh .why{margin-left:0;font-size:16px;padding:3px 14px}
+.vh .tx{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.voice .big{font-size:min(34px,8.6vw);line-height:1.4}
+.voice.long .big{font-size:min(26px,6.5vw);line-height:1.5}
+.voice .mk{margin:0;align-self:flex-start;font-size:min(24px,6.4vw);line-height:1.45;padding:3px 10px}
+.fix{font-size:21px;word-break:keep-all;overflow-wrap:anywhere}
+.card .lb{font-size:15px}
+.foot{font-size:14px}
+.come .av{width:76px;height:76px}.come .av svg{width:44px;height:44px}
+.come .big{font-size:30px;line-height:1.4}.come .mk{font-size:21px}
+.hint{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px}
+.hint .lb{font-size:17px;margin:0}.hint p{font-size:min(28px,7.4vw);line-height:1.5;padding:10px 12px;word-break:keep-all;overflow-wrap:anywhere}
+.steps{font-size:19px}.no2{font-size:32px}.why2{font-size:23px;line-height:1.4}
+.grow{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.grow .big{font-size:min(34px,8.6vw);line-height:1.4}
+/* 2台ならべ（パソコン・大きな画面。質問348） */
+.pair{display:flex;align-items:flex-end;gap:0;width:max-content}
+.pair .side{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pair .ttl{font-size:26px;line-height:1.2;color:#fff;background:var(--navy);border-radius:999px;padding:6px 26px}
+.pair .st .ttl{background:var(--orange)}
+.pair .ph{cursor:default}
+.pair .btn,.pair .mic span{cursor:pointer}
+.link2{width:270px;height:868px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.link2 p{margin:0;font-size:30px;line-height:1.4;color:var(--em)}
+.link2 svg{width:200px;height:60px;overflow:visible}
+.link2 path{stroke:var(--orange);stroke-width:9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.link2 .ln{stroke-dasharray:14 16;animation:flow .8s linear infinite}
+.link2.back svg{transform:scaleX(-1)}
+.link2.idle{opacity:.45}.link2.idle p{color:var(--sub);font-size:22px}.link2.idle path{stroke:#9db3cf}.link2.idle .ln{animation:none}.link2.idle .hd{display:none}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.pair .hot{animation:hot 1.5s ease-in-out infinite}
+@keyframes hot{50%{box-shadow:0 0 0 9px rgba(232,105,42,.28)}}
+.pair .off{opacity:.4;cursor:default}
+.idlebox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#8a6a55;font-size:22px;font-weight:700}
+.idlebox svg{width:84px;height:84px;opacity:.5}
+</style>
+<section class="stage" id="stage" hidden>
+  <div class="fitbox" id="fitbox"><div class="dev" id="dev"></div></div>
+</section>
+
+<style>
+.ctrl{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:6px 16px 16px}
+.ctrl .cnt{font-size:16px;color:var(--fg);font-weight:700}
+.ctrl .note{font-size:14px;color:var(--sub)}
+.ctrl .snd{min-height:44px;padding:6px 16px;font-size:16px}
+.nav{border:2px solid var(--navy);background:var(--bar);border-radius:999px;min-height:44px;padding:6px 16px;font-size:16px}
+.next{border:0;border-radius:999px;background:var(--orange);color:#fff;padding:8px 26px;min-height:44px;font-size:18px}
+body.shot{background:transparent}body.shot .ctrl{display:none}body.shot .stage{padding:30px;overflow:visible}
+@media (max-width:600px){
+  body{height:auto;min-height:100%}
+  .stage{display:block;padding:0;overflow:visible}
+  .fitbox{width:auto!important;height:auto!important}
+  .dev{position:static;transform:none!important}
+  .frame,.frame.st{padding:0;background:none;box-shadow:none;border-radius:0}
+  .ph{width:100%;height:auto;min-height:calc(100dvh - 118px);border-radius:0;font-size:16px}
+  .sb,.island{display:none}
+  .body{padding-top:14px}
+  .ctrl{position:sticky;bottom:0;background:var(--bg);padding:8px 10px 12px;gap:8px;box-shadow:0 -1px 0 rgba(31,59,112,.12)}
+  .ctrl .cnt{order:-1;width:100%;text-align:center;font-size:14px}
+  .ctrl .note{order:9;width:100%;text-align:center;font-size:13px}
+}
+</style>
+<nav class="ctrl" id="ctrl" hidden>
+  <button class="nav zen" id="homeBtn">表紙</button>
+  <span class="cnt zen" id="cnt"></span>
+  <button class="snd zen" id="sndSmall" aria-pressed="false">🔊 音を出す</button>
+  <button class="next zen" id="nextBtn">次へ ▶</button>
+  <span class="note">※デモ用。画面をタップしても次へ進みます</span>
+</nav>
+
+<script>
+{
+const BELL='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 36a16 16 0 0 1 32 0z" fill="#e8692a"/><rect x="4" y="37" width="40" height="6" rx="3" fill="#1f3b70"/><circle cx="24" cy="15" r="3.5" fill="#1f3b70"/></svg>';
+const MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';
+const PERSON='<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8" fill="#fff"/><path d="M9 42a15 15 0 0 1 30 0z" fill="#fff"/></svg>';
+/* 表紙のにっこり顔のレジ（小） */
+const FACE='<svg viewBox="0 0 64 56" aria-hidden="true"><rect x="2" y="2" width="60" height="52" rx="14" fill="#1f3b70"/><rect x="8" y="8" width="48" height="40" rx="10" fill="#fff"/><path d="M18 25 q4.5 -5 9 0" stroke="#1f3b70" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M37 25 q4.5 -5 9 0" stroke="#1f3b70" stroke-width="3.2" fill="none" stroke-linecap="round"/><ellipse cx="15.5" cy="33" rx="4" ry="2.6" fill="#e8692a" opacity=".5"/><ellipse cx="48.5" cy="33" rx="4" ry="2.6" fill="#e8692a" opacity=".5"/><path d="M25 33 q7 9 14 0" stroke="#1f3b70" stroke-width="3.2" fill="#fff" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const QR='<svg viewBox="0 0 96 96" aria-hidden="true"><g fill="none" stroke="#e8692a" stroke-width="5" stroke-linecap="round"><path d="M6 24V6h18M72 6h18v18M90 72v18H72M24 90H6V72"/></g><g fill="#1f3b70"><rect x="26" y="26" width="16" height="16" rx="2"/><rect x="54" y="26" width="16" height="16" rx="2"/><rect x="26" y="54" width="16" height="16" rx="2"/><rect x="54" y="54" width="7" height="7"/><rect x="63" y="63" width="7" height="7"/><rect x="54" y="63" width="7" height="7" opacity=".5"/><rect x="63" y="54" width="7" height="7" opacity=".5"/></g><g fill="#fff"><rect x="31" y="31" width="6" height="6"/><rect x="59" y="31" width="6" height="6"/><rect x="31" y="59" width="6" height="6"/></g></svg>';
+const head='<div class="apphd"><div class="nm logo">'+BELL+'レジコン</div><div class="sup">スーパーのアプリ</div></div>';
+const ok=t=>`<div class="state ok"><i></i>${t}</div>`;
+const stop=t=>`<div class="state stop"><i></i>${t}</div>`;
+const link=ok('3番レジとつながっています');
+const voice=(t,m,why,long)=>`<div class="voice${long?' long':''}"><div class="vh">${FACE}<div class="tx"><span>レジの声<small>文字でも出ます</small></span>${why?`<b class="why">${why}</b>`:''}</div></div><p class="big">${t}</p>${m?`<span class="mk">${m}</span>`:''}</div>`;
+const shd='<div class="sthd"><span class="logo">レジコン</span><small>店員さんのアプリ</small></div>';
+const S=[
+ {id:'c1',f:'お客様のアプリ',n:'① つなぐ',say:'3番レジとつながりました。話すだけで会計できます。',h:()=>head+
+  `<div class="card qr"><span class="lb" style="font-size:15px">レジとつなぐ</span>${QR}<p class="fix">レジのQRを読むか、<br>スマホをかざすだけ</p></div>`+
+  voice('3番レジと<wbr>つながりました。','話すだけで会計できます')+
+  '<div class="end"><span class="btn navy">QRを読む</span><span class="btn">レジにかざす</span></div>'},
+ {id:'c2',f:'お客様のアプリ',n:'② 話して会計',say:'袋を1枚入れました。',h:()=>head+link+
+  '<div class="you"><small>あなた</small><b>「袋1枚ください」</b></div>'+voice('袋を1枚<wbr>入れました。')+
+  '<div class="card"><span class="lb">お買い物</span><ul class="rows"><li><span>牛乳</span><span>198円</span></li><li><span>バナナ</span><span>258円</span></li><li class="hl"><span>袋（1枚）</span><span>5円</span></li></ul><div class="tot"><span>合計</span><span>461円</span></div></div>'+
+  `<div class="mic on"><span>${MIC}</span>聞いています…</div><div class="foot">数や袋のことを話してください</div>`},
+ {id:'c3',f:'お客様のアプリ',n:'③ 止まった理由',say:'袋の中の重さが合いません。よくあることですよ。最後に入れた商品を、袋の奥まで入れてください。',h:()=>head+
+  stop('レジがいったん止まりました')+voice('袋の中の重さが<wbr>合いません。','よくあることですよ','止まった理由')+
+  '<div class="card"><span class="lb">こうすれば大丈夫</span><p class="fix">最後に入れた商品を、<wbr>袋の奥まで入れてください。</p></div>'+
+  `<div class="mic"><span>${MIC}</span>スマホに話す</div><div class="foot">10秒たつと「店員さんを呼びますか？」と聞きます</div>`},
+ {id:'c4',f:'お客様のアプリ',n:'④ 10秒でひと声',say:'お手伝いしましょうか？店員さんを呼べます。',h:()=>head+
+  stop('10秒たったので、声をかけます')+voice('お手伝い<wbr>しましょうか？','店員さんを呼べます')+
+  '<div class="end"><span class="btn or" data-go="c5">はい</span><span class="btn" data-go="c4b">いいえ、自分でやってみる</span><div class="foot">「はい」と話してもOKです</div></div>'},
+ {id:'c4b',f:'お客様のアプリ',n:'④\' 自分でやってみる',branch:1,next:'c6',say:'わかりました。最後に入れた商品を、袋の奥まで入れると、つづけられます。困ったら、店員さん、と話してください。',h:()=>head+
+  stop('レジがいったん止まりました')+
+  '<div class="you"><small>あなた</small><b>「自分でやってみる」</b></div>'+
+  voice('わかりました。最後に入れた商品を、<wbr>袋の奥まで入れると、<wbr>つづけられます。','困ったら「店員さん」と<br>話してください','',1)+
+  `<div class="mic"><span>${MIC}</span>スマホに話す</div><div class="foot">レジからの声かけは、これで終わりです</div>`},
+ {id:'c5',f:'お客様のアプリ',n:'⑤ 店員さんが来る',say:'袋の中の重さのことは、店員さんに伝えました。そのままお待ちください。',h:()=>head+link+
+  `<div class="come"><div class="av">${PERSON}</div><p class="big zen">店員さんが<br>向かっています</p><span class="mk">理由は伝えてあります</span></div>`+
+  voice('袋の中の重さのことは、<wbr>店員さんに伝えました。<wbr>そのままお待ちください。','','',1)+
+  '<div class="foot" style="margin-top:auto">同じことを、もう一度説明しなくて大丈夫です</div>'},
+ {id:'c6',f:'お客様のアプリ',n:'⑥ 支払い',say:'スマホをかざしてください。',h:()=>head+link+
+  '<div class="card"><div class="tot" style="border:0;margin:0;padding:0"><span>合計（3点）</span><span>461円</span></div></div>'+
+  voice('スマホを<wbr>かざしてください。')+
+  '<div class="pin">🔒 暗証番号は声に出しません（画面で入力）</div>'+
+  ok('お支払いが終わりました')+
+  '<div class="q"><b>止まった理由は、わかりましたか？</b><div class="two"><span class="btn navy" data-q="1">はい</span><span class="btn" data-q="1">いいえ</span></div><div class="foot" style="margin-top:6px">止まった人だけに聞きます</div></div>'},
+ {id:'s1',f:'店員さんのアプリ',n:'① 呼び出し',st:1,say:'3番レジ。袋の中の重さが合いません。お客様が、はい、と答えました。',h:()=>shd+
+  '<div class="callc"><span class="lb">🔊 呼び出し（声でもお知らせ）</span><div class="no logo">3番レジ</div><small>お客様が「はい」と答えました</small></div>'+
+  '<div class="card grow"><span class="lb">止まった理由</span><p class="big">袋の中の重さが<wbr>合わない</p></div>'+
+  '<div class="card"><span class="lb">お客様に伝えてあること</span><p class="fix" style="font-weight:500">「理由は店員さんに<br>伝えてあります」</p></div>'+
+  '<div class="end"><span class="btn or">向かいます</span></div>'},
+ {id:'s2',f:'店員さんのアプリ',n:'② 理由とひと言の例',st:1,say:'',h:()=>shd+
+  '<div class="card"><div class="no2 logo">3番レジ</div><b class="why2">袋の中の重さが合わない</b></div>'+
+  '<div class="hint"><span class="lb">お客様へのひと言の例</span><p>「最後の商品を<wbr>袋の奥に入れれば<wbr>大丈夫ですよ。<wbr>よくあることです」</p><div class="foot" style="text-align:left;margin-top:6px">新人さんでも、同じひと言が言えます</div></div>'+
+  '<div class="card"><span class="lb">直し方</span><ol class="steps"><li>袋の中の商品を奥まで入れる</li><li>レジの画面で「つづける」を押す</li></ol></div>'+
+  '<div class="end"><span class="btn gr">解決した</span></div>'},
+ {id:'s3',f:'店員さんのアプリ',n:'③ 記録',st:1,say:'',h:()=>shd+
+  '<div class="card"><span class="lb">今日の記録（サンプル）</span><p class="big zen" style="font-size:24px">呼び出し 5回</p><span class="mk">いちばん多い理由：袋の中の重さ</span></div>'+
+  '<div class="card"><ul class="rows log">'+[['10:12','3番','袋の中の重さ','1分'],['10:48','1番','年齢の確認','2分'],['11:05','3番','袋の中の重さ','1分'],['11:31','2番','バーコードが読めない','3分'],['11:52','3番','袋の中の重さ','1分']].map(r=>`<li><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span><em>${r[3]}</em></li>`).join('')+'</ul></div>'+
+  '<div class="foot" style="margin-top:auto">お店の改善（袋の置き場所・新人の練習）に使えます</div>'}
+];
+const $=id=>document.getElementById(id);
+let i=0,sound=false,shot=false;
+/* ---- 2台ならべ：左＝お客様、右＝店員さん。左の「はい」で右に呼び出しが届く ---- */
+const wide=matchMedia('(min-width:900px) and (min-height:480px)');
+const pairOn=()=>wide.matches&&!shot;
+const WAIT=()=>shd+`<div class="idlebox">${BELL}呼び出しを待っています</div>`;
+const P=[
+ {l:'c1',n:'① つなぐ',to:1},
+ {l:'c2',n:'② 話して会計',to:2},
+ {l:'c3',n:'③ 止まった理由',to:3},
+ {l:'c4',n:'④ 10秒でひと声',to:4},
+ {l:'c4',r:'s1',v:'s1',call:1,n:'⑤ 店員さんに届く',to:5,t:'理由ごと<br>すぐ届く'},
+ {l:'c5',r:'s2',n:'⑥ 店員さんが来る',to:6,t:'理由を知って<br>向かう',back:1},
+ {l:'c6',r:'s3',n:'⑦ 支払い・記録',to:8,t:'解決した',back:1},
+ {l:'c4b',n:'④\' 自分でやってみる',to:9,from:3},
+ null,
+ {l:'c6',n:'⑤ 支払い',to:8,from:7}
+];
+let j=0;
+function goP(n){
+  if(!P[n]){home();return}
+  j=n;renderP();const v=byId(P[j].v||P[j].l);say(v.id,v.say);
+}
+function renderP(){
+  const s=P[j],L=byId(s.l),R=s.r&&byId(s.r);
+  $('cover').hidden=true;$('stage').hidden=false;$('ctrl').hidden=false;
+  const fr=(h,st)=>`<div class="frame${st?' st':''}"><div class="ph"><div class="island"></div><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="body">${h}</div></div></div>`;
+  $('dev').innerHTML=`<div class="pair"><div class="side" id="pl"><div class="ttl zen">お客様のスマホ</div>${fr(L.h())}</div>`+
+    `<div class="link2 zen${s.back?' back':''}${s.t?'':' idle'}" aria-live="polite"><p>${s.t||'つながっています'}</p><svg viewBox="0 0 200 60" aria-hidden="true"><path class="ln" d="M8 30H172"/><path class="hd" d="M160 8l28 22-28 22"/></svg></div>`+
+    `<div class="side st" id="pr"><div class="ttl zen">店員さんのスマホ</div>${fr(R?R.h():WAIT(),1)}</div></div>`;
+  const act=$(s.call||s.r==='s2'?'pr':'pl');
+  for(const b of $('dev').querySelectorAll('.btn,.mic span')){
+    const live=act.contains(b);
+    if(live){b.tabIndex=0;b.setAttribute('role','button');if(b.closest('.mic'))b.setAttribute('aria-label','話す')}
+  }
+  const hot=act.querySelector('.btn:not([data-q]),.mic span');if(hot)hot.classList.add('hot');
+  if(s.call){const [y,no]=$('pl').querySelectorAll('.btn');y.textContent='店員さんを呼んでいます…';y.style.fontSize='22px';no.classList.add('off')}
+  $('cnt').textContent=s.n;$('nextBtn').textContent=P[s.to]?'次へ ▶':'表紙へ ▶';
+  $('ctrl').querySelector('.note').textContent='※デモ用。光っているボタンを押すと進みます';
+  fit();
+}
+function pick(t){for(const b of t.parentNode.children){b.classList.remove('hot');b.classList.toggle('sel',b===t);b.classList.toggle('dim',b!==t)}const f=t.closest('.q').querySelector('.foot');f.textContent='ありがとうございます'}
+$('dev').addEventListener('click',e=>{
+  if(!pairOn())return;
+  const t=e.target.closest('.btn,.mic span');if(!t||!t.hasAttribute('role'))return;
+  if(t.dataset.q){pick(t);return}
+  goP(t.dataset.go==='c4b'?7:P[j].to);
+});
+$('dev').addEventListener('keydown',e=>{if(pairOn()&&(e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.stopPropagation();e.target.click()}});
+/* 画面の幅が変わったら、同じ場面のまま1台／2台を切りかえる */
+wide.addEventListener('change',()=>{
+  if($('stage').hidden||shot)return;
+  if(wide.matches){const id=S[i].id;j=Math.max(0,P.findIndex(x=>x&&(x.r===id||x.l===id)));renderP()}
+  else{i=S.indexOf(byId(P[j].call?'s1':P[j].l));render()}
+});
+function render(){
+  const s=S[i];
+  $('cover').hidden=true;$('stage').hidden=false;$('ctrl').hidden=false;
+  $('dev').innerHTML=`<div class="frame${s.st?' st':''}"><div class="ph" id="ph" role="button" tabindex="0" aria-label="${s.f} ${s.n}（タップで次へ）"><div class="island"></div><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="body">${s.h()}</div></div></div>`;
+  const main=S.filter(x=>!x.branch),pos=s.branch?(main.indexOf(S[i-1])+1)+'\'':main.indexOf(s)+1;
+  $('cnt').textContent=`${s.f} ${s.n}（${pos}/${main.length}）`;
+  $('nextBtn').textContent=i===S.length-1?'表紙へ ▶':'次へ ▶';
+  $('ctrl').querySelector('.note').textContent='※デモ用。画面をタップしても次へ進みます';
+  $('ph').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){pick(q);return}const t=e.target.closest('[data-go]');t?go(S.indexOf(byId(t.dataset.go))):fwd()});
+  fit();
+}
+const byId=id=>S.find(x=>x.id===id);
+function fwd(){const s=S[i];if(s.next){go(S.indexOf(byId(s.next)));return}let n=i+1;while(S[n]&&S[n].branch)n++;go(n)}
+function fit(){
+  const box=$('fitbox'),dev=$('dev'),el=dev.firstElementChild;if(!el)return;
+  if(matchMedia('(max-width:600px)').matches){box.style.width=box.style.height='';dev.style.transform='';return}
+  dev.style.transform='none';
+  const W=el.offsetWidth,H=el.offsetHeight;let k=1;
+  if(!shot){const st=$('stage');k=Math.min((st.clientWidth-32)/W,(st.clientHeight-20)/H,1)}
+  dev.style.transform=`scale(${k})`;box.style.width=W*k+'px';box.style.height=H*k+'px';
+}
+const AUD_BASE='https://d8j0ntlcm91z4.cloudfront.net/user_3G9ZxfVS1ImmZVifHvVh28oT03l/';
+const AUD={'_on':'hf_20261216_052102_8b05eb4d-e0d9-4bea-adec-9e0e8c051220.mp3',c1:'hf_20261216_052101_693e7218-a3fd-483a-9b03-9ac793677b40.mp3',c2:'hf_20261216_052126_0724e7e1-9b9a-47da-919d-cc3ea0b3fa1d.mp3',c3:'hf_20261216_051054_49f6ebad-3c15-4c68-92a6-cf1ba4bb9f29.mp3',c4:'hf_20261216_052127_7557951e-bbef-4da4-b87e-698607e0ac55.mp3',c4b:'hf_20261216_052151_2851b6bb-ddb0-434e-bfca-a67d9768c1fe.mp3',c5:'hf_20261216_052204_776fac15-47fc-42f7-ba1f-55bc16e7861a.mp3',c6:'hf_20261216_052221_4b29b1d5-8c08-4ca4-9c71-f73e298dd769.mp3',s1:'hf_20261216_052226_cbadd356-1976-4da4-8b45-d89dd12b55e9.mp3'};
+const audCache={};let cur=null;
+/* 声は同じ場所の audio/ から読む。なければHiggsfieldのサーバー、それもだめなら機械の声 */
+function aud(k){
+  if(!AUD[k])return null;
+  if(!audCache[k]){
+    const a=new Audio('audio/'+AUD[k]);a.preload='auto';audCache[k]=a;
+    a.addEventListener('error',()=>{
+      if(!a._remote){a._remote=true;a.src=AUD_BASE+AUD[k];a.load();if(cur===a)a.play().catch(()=>{})}
+      else{a._dead=true;if(cur===a)tts(a._text)}
+    });
+  }
+  return audCache[k];
+}
+function stopAll(){try{if(cur){cur.pause();cur.currentTime=0}}catch(e){}cur=null;try{speechSynthesis.cancel()}catch(e){}}
+function tts(t){
+  if(!t||!('speechSynthesis' in window))return;
+  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='ja-JP';u.rate=.95;
+    const v=speechSynthesis.getVoices().find(x=>/^ja/i.test(x.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}
+}
+function say(k,t){
+  if(!sound||!t)return;stopAll();
+  const a=aud(k);if(!a||a._dead){tts(t);return}
+  cur=a;a._text=t;try{a.currentTime=0}catch(e){}
+  const p=a.play();if(p&&p.catch)p.catch(e=>{if(e.name==='NotAllowedError'&&cur===a)tts(t)});
+}
+function preload(){for(const k in AUD)aud(k)}
+function home(){$('stage').hidden=true;$('ctrl').hidden=true;$('cover').hidden=false;stopAll()}
+function go(n){if(n>=S.length){home();return}i=Math.max(0,n);render();say(S[i].id,S[i].say);scrollTo(0,0)}
+function setSound(on){
+  sound=on;for(const b of [$('sndBig'),$('sndSmall')]){b.setAttribute('aria-pressed',String(on));b.textContent=on?'🔊 音が出ます':'🔊 音を出す'}
+  if(on)preload();else stopAll()
+}
+$('sndBig').addEventListener('click',()=>{setSound(!sound);if(sound)say('_on','音が出ます')});
+$('sndSmall').addEventListener('click',()=>{setSound(!sound);if(sound){const v=pairOn()?byId(P[j].v||P[j].l):S[i];say(v.id,v.say)}});
+$('startBtn').addEventListener('click',()=>pairOn()?goP(0):go(0));
+$('jumpC').addEventListener('click',()=>pairOn()?goP(0):go(0));
+$('jumpS').addEventListener('click',()=>pairOn()?goP(4):go(S.indexOf(byId('s1'))));
+$('nextBtn').addEventListener('click',()=>pairOn()?goP(P[j].to):fwd());
+$('homeBtn').addEventListener('click',home);
+addEventListener('keydown',e=>{if($('stage').hidden)return;
+  if(pairOn()){if(e.key==='ArrowRight')goP(P[j].to);if(e.key==='ArrowLeft'&&j>0)goP(P[j].from??j-1);return}
+  if(e.key==='ArrowRight'||((e.key==='Enter'||e.key===' ')&&e.target.id==='ph')){e.preventDefault();fwd()}
+  if(e.key==='ArrowLeft'&&i>0){let n=i-1;if(S[n].branch&&!S[i].branch)n--;go(n)}});
+addEventListener('resize',fit);
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+function fromHash(){
+  if(location.hash==='#shot-cover'){document.body.classList.add('covershot');return}
+  const m=location.hash.slice(1).match(/^(shot-)?([cs]\d[b]?)$/);if(!m)return;
+  shot=!!m[1];document.body.classList.toggle('shot',shot);
+  const n=S.findIndex(s=>s.id===m[2]);if(n>=0){i=n;if(pairOn()){j=Math.max(0,P.findIndex(x=>x&&(x.r===S[n].id||x.l===S[n].id)));renderP()}else render()}
+}
+addEventListener('hashchange',fromHash);fromHash();
+if(document.fonts)document.fonts.ready.then(fit);
+}
+</script>
+</body>
+</html>

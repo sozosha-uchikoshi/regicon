@@ -8,6 +8,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
 <style>
+/* v3（12/22・質問345）：レジの声を画面の主役に（文字23→34px、にっこり顔46→92px）。まんなかの空きを埋めた。言葉は増やしていない */
 /* v2（12/18）：「40〜60代が焦っていても、ひと目でわかる」を軸に見た目を作り込み
    - 文字を大きく：本文16px、いちばん小さい文字も13px（v1は10〜11px）
    - 1画面の言葉を減らす（同じことを2回言わない）
@@ -164,6 +165,7 @@ body.covershot .cover{min-height:100vh}
 .q{border:2px solid var(--navy);border-radius:16px;padding:12px 14px;background:#fff}
 .q b{font-size:17px}
 .q .two{display:flex;gap:8px;margin-top:8px}.q .btn{padding:10px;font-size:18px}
+.q .btn.sel{background:var(--greend);border-color:var(--greend);color:#fff}.q .btn.dim{background:#fff;color:var(--navy);opacity:.35}
 .callc{background:var(--orange);color:#fff;border-radius:18px;padding:14px 16px}
 .callc .lb{color:#fff;font-size:14px}
 .callc .no{font-size:44px;line-height:1.15}
@@ -174,6 +176,46 @@ body.covershot .cover{min-height:100vh}
 .steps{margin:0;padding-left:1.4em;font-size:17px;font-weight:500;line-height:1.7}
 .log li{display:grid;grid-template-columns:50px 36px minmax(0,1fr) 34px;gap:4px;padding:8px 0;border-bottom:1px solid #eef1f5;font-size:14px}
 .log b{color:var(--orange)}.log em{font-style:normal;text-align:right;color:#56627a}
+/* v3：レジの声が主役 */
+.voice{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:14px;padding:16px 18px}
+.vh{gap:14px;margin:0;flex-wrap:wrap}
+.vh svg{width:92px;height:80px}
+.vh span{font-size:20px}.vh small{font-size:14px}
+.vh .why{margin-left:0;font-size:16px;padding:3px 14px}
+.vh .tx{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.voice .big{font-size:min(34px,8.6vw);line-height:1.4}
+.voice.long .big{font-size:min(26px,6.5vw);line-height:1.5}
+.voice .mk{margin:0;align-self:flex-start;font-size:min(24px,6.4vw);line-height:1.45;padding:3px 10px}
+.fix{font-size:21px;word-break:keep-all;overflow-wrap:anywhere}
+.card .lb{font-size:15px}
+.foot{font-size:14px}
+.come .av{width:76px;height:76px}.come .av svg{width:44px;height:44px}
+.come .big{font-size:30px;line-height:1.4}.come .mk{font-size:21px}
+.hint{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:16px}
+.hint .lb{font-size:17px;margin:0}.hint p{font-size:min(28px,7.4vw);line-height:1.5;padding:10px 12px;word-break:keep-all;overflow-wrap:anywhere}
+.steps{font-size:19px}.no2{font-size:32px}.why2{font-size:23px;line-height:1.4}
+.grow{flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.grow .big{font-size:min(34px,8.6vw);line-height:1.4}
+/* 2台ならべ（パソコン・大きな画面。質問348） */
+.pair{display:flex;align-items:flex-end;gap:0;width:max-content}
+.pair .side{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pair .ttl{font-size:26px;line-height:1.2;color:#fff;background:var(--navy);border-radius:999px;padding:6px 26px}
+.pair .st .ttl{background:var(--orange)}
+.pair .ph{cursor:default}
+.pair .btn,.pair .mic span{cursor:pointer}
+.link2{width:270px;height:868px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.link2 p{margin:0;font-size:30px;line-height:1.4;color:var(--em)}
+.link2 svg{width:200px;height:60px;overflow:visible}
+.link2 path{stroke:var(--orange);stroke-width:9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.link2 .ln{stroke-dasharray:14 16;animation:flow .8s linear infinite}
+.link2.back svg{transform:scaleX(-1)}
+.link2.idle{opacity:.45}.link2.idle p{color:var(--sub);font-size:22px}.link2.idle path{stroke:#9db3cf}.link2.idle .ln{animation:none}.link2.idle .hd{display:none}
+@keyframes flow{to{stroke-dashoffset:-30}}
+.pair .hot{animation:hot 1.5s ease-in-out infinite}
+@keyframes hot{50%{box-shadow:0 0 0 9px rgba(232,105,42,.28)}}
+.pair .off{opacity:.4;cursor:default}
+.idlebox{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#8a6a55;font-size:22px;font-weight:700}
+.idlebox svg{width:84px;height:84px;opacity:.5}
 </style>
 <section class="stage" id="stage" hidden>
   <div class="fitbox" id="fitbox"><div class="dev" id="dev"></div></div>
@@ -197,6 +239,7 @@ body.shot{background:transparent}body.shot .ctrl{display:none}body.shot .stage{p
   .sb,.island{display:none}
   .body{padding-top:14px}
   .ctrl{position:sticky;bottom:0;background:var(--bg);padding:8px 10px 12px;gap:8px;box-shadow:0 -1px 0 rgba(31,59,112,.12)}
+  .ctrl .cnt{order:-1;width:100%;text-align:center;font-size:14px}
   .ctrl .note{order:9;width:100%;text-align:center;font-size:13px}
 }
 </style>
@@ -220,47 +263,47 @@ const head='<div class="apphd"><div class="nm logo">'+BELL+'レジコン</div><d
 const ok=t=>`<div class="state ok"><i></i>${t}</div>`;
 const stop=t=>`<div class="state stop"><i></i>${t}</div>`;
 const link=ok('3番レジとつながっています');
-const voice=(t,m,why)=>`<div class="voice"><div class="vh">${FACE}<span>レジの声<small>文字でも出ます</small></span>${why?`<b class="why">${why}</b>`:''}</div><p class="big">${t}</p>${m?`<span class="mk">${m}</span>`:''}</div>`;
+const voice=(t,m,why,long)=>`<div class="voice${long?' long':''}"><div class="vh">${FACE}<div class="tx"><span>レジの声<small>文字でも出ます</small></span>${why?`<b class="why">${why}</b>`:''}</div></div><p class="big">${t}</p>${m?`<span class="mk">${m}</span>`:''}</div>`;
 const shd='<div class="sthd"><span class="logo">レジコン</span><small>店員さんのアプリ</small></div>';
 const S=[
  {id:'c1',f:'お客様のアプリ',n:'① つなぐ',say:'3番レジとつながりました。話すだけで会計できます。',h:()=>head+
   `<div class="card qr"><span class="lb" style="font-size:15px">レジとつなぐ</span>${QR}<p class="fix">レジのQRを読むか、<br>スマホをかざすだけ</p></div>`+
-  voice('3番レジとつながりました。','話すだけで会計できます')+
+  voice('3番レジと<wbr>つながりました。','話すだけで会計できます')+
   '<div class="end"><span class="btn navy">QRを読む</span><span class="btn">レジにかざす</span></div>'},
  {id:'c2',f:'お客様のアプリ',n:'② 話して会計',say:'袋を1枚入れました。',h:()=>head+link+
-  '<div class="you"><small>あなた</small><b>「袋1枚ください」</b></div>'+voice('袋を1枚入れました。')+
+  '<div class="you"><small>あなた</small><b>「袋1枚ください」</b></div>'+voice('袋を1枚<wbr>入れました。')+
   '<div class="card"><span class="lb">お買い物</span><ul class="rows"><li><span>牛乳</span><span>198円</span></li><li><span>バナナ</span><span>258円</span></li><li class="hl"><span>袋（1枚）</span><span>5円</span></li></ul><div class="tot"><span>合計</span><span>461円</span></div></div>'+
   `<div class="mic on"><span>${MIC}</span>聞いています…</div><div class="foot">数や袋のことを話してください</div>`},
  {id:'c3',f:'お客様のアプリ',n:'③ 止まった理由',say:'袋の中の重さが合いません。よくあることですよ。最後に入れた商品を、袋の奥まで入れてください。',h:()=>head+
-  stop('レジがいったん止まりました')+voice('袋の中の重さが合いません。','よくあることですよ','止まった理由')+
+  stop('レジがいったん止まりました')+voice('袋の中の重さが<wbr>合いません。','よくあることですよ','止まった理由')+
   '<div class="card"><span class="lb">こうすれば大丈夫</span><p class="fix">最後に入れた商品を、<wbr>袋の奥まで入れてください。</p></div>'+
   `<div class="mic"><span>${MIC}</span>スマホに話す</div><div class="foot">10秒たつと「店員さんを呼びますか？」と聞きます</div>`},
  {id:'c4',f:'お客様のアプリ',n:'④ 10秒でひと声',say:'お手伝いしましょうか？店員さんを呼べます。',h:()=>head+
-  stop('10秒たったので、声をかけます')+voice('お手伝いしましょうか？','店員さんを呼べます')+
+  stop('10秒たったので、声をかけます')+voice('お手伝い<wbr>しましょうか？','店員さんを呼べます')+
   '<div class="end"><span class="btn or" data-go="c5">はい</span><span class="btn" data-go="c4b">いいえ、自分でやってみる</span><div class="foot">「はい」と話してもOKです</div></div>'},
  {id:'c4b',f:'お客様のアプリ',n:'④\' 自分でやってみる',branch:1,next:'c6',say:'わかりました。最後に入れた商品を、袋の奥まで入れると、つづけられます。困ったら、店員さん、と話してください。',h:()=>head+
   stop('レジがいったん止まりました')+
   '<div class="you"><small>あなた</small><b>「自分でやってみる」</b></div>'+
-  voice('わかりました。最後に入れた商品を、<wbr>袋の奥まで入れると、<wbr>つづけられます。','困ったら「店員さん」と<br>話してください')+
+  voice('わかりました。最後に入れた商品を、<wbr>袋の奥まで入れると、<wbr>つづけられます。','困ったら「店員さん」と<br>話してください','',1)+
   `<div class="mic"><span>${MIC}</span>スマホに話す</div><div class="foot">レジからの声かけは、これで終わりです</div>`},
  {id:'c5',f:'お客様のアプリ',n:'⑤ 店員さんが来る',say:'袋の中の重さのことは、店員さんに伝えました。そのままお待ちください。',h:()=>head+link+
   `<div class="come"><div class="av">${PERSON}</div><p class="big zen">店員さんが<br>向かっています</p><span class="mk">理由は伝えてあります</span></div>`+
-  voice('袋の中の重さのことは、<wbr>店員さんに伝えました。<wbr>そのままお待ちください。')+
+  voice('袋の中の重さのことは、<wbr>店員さんに伝えました。<wbr>そのままお待ちください。','','',1)+
   '<div class="foot" style="margin-top:auto">同じことを、もう一度説明しなくて大丈夫です</div>'},
  {id:'c6',f:'お客様のアプリ',n:'⑥ 支払い',say:'スマホをかざしてください。',h:()=>head+link+
   '<div class="card"><div class="tot" style="border:0;margin:0;padding:0"><span>合計（3点）</span><span>461円</span></div></div>'+
-  voice('スマホをかざしてください。')+
+  voice('スマホを<wbr>かざしてください。')+
   '<div class="pin">🔒 暗証番号は声に出しません（画面で入力）</div>'+
   ok('お支払いが終わりました')+
-  '<div class="q"><b>止まった理由は、わかりましたか？</b><div class="two"><span class="btn navy">はい</span><span class="btn">いいえ</span></div><div class="foot" style="margin-top:6px">止まった人だけに聞きます</div></div>'},
+  '<div class="q"><b>止まった理由は、わかりましたか？</b><div class="two"><span class="btn navy" data-q="1">はい</span><span class="btn" data-q="1">いいえ</span></div><div class="foot" style="margin-top:6px">止まった人だけに聞きます</div></div>'},
  {id:'s1',f:'店員さんのアプリ',n:'① 呼び出し',st:1,say:'3番レジ。袋の中の重さが合いません。お客様が、はい、と答えました。',h:()=>shd+
   '<div class="callc"><span class="lb">🔊 呼び出し（声でもお知らせ）</span><div class="no logo">3番レジ</div><small>お客様が「はい」と答えました</small></div>'+
-  '<div class="card"><span class="lb">止まった理由</span><p class="big">袋の中の重さが合わない</p></div>'+
-  '<div class="card"><span class="lb">お客様に伝えてあること</span><p class="fix" style="font-weight:500">「理由は店員さんに伝えてあります」</p></div>'+
+  '<div class="card grow"><span class="lb">止まった理由</span><p class="big">袋の中の重さが<wbr>合わない</p></div>'+
+  '<div class="card"><span class="lb">お客様に伝えてあること</span><p class="fix" style="font-weight:500">「理由は店員さんに<br>伝えてあります」</p></div>'+
   '<div class="end"><span class="btn or">向かいます</span></div>'},
  {id:'s2',f:'店員さんのアプリ',n:'② 理由とひと言の例',st:1,say:'',h:()=>shd+
-  '<div class="card"><div class="no2 logo">3番レジ</div><b style="font-size:18px">袋の中の重さが合わない</b></div>'+
-  '<div class="hint"><span class="lb">お客様へのひと言の例</span><p>「最後の商品を袋の奥に入れれば大丈夫ですよ。よくあることです」</p><div class="foot" style="text-align:left;margin-top:6px">新人さんでも、同じひと言が言えます</div></div>'+
+  '<div class="card"><div class="no2 logo">3番レジ</div><b class="why2">袋の中の重さが合わない</b></div>'+
+  '<div class="hint"><span class="lb">お客様へのひと言の例</span><p>「最後の商品を<wbr>袋の奥に入れれば<wbr>大丈夫ですよ。<wbr>よくあることです」</p><div class="foot" style="text-align:left;margin-top:6px">新人さんでも、同じひと言が言えます</div></div>'+
   '<div class="card"><span class="lb">直し方</span><ol class="steps"><li>袋の中の商品を奥まで入れる</li><li>レジの画面で「つづける」を押す</li></ol></div>'+
   '<div class="end"><span class="btn gr">解決した</span></div>'},
  {id:'s3',f:'店員さんのアプリ',n:'③ 記録',st:1,say:'',h:()=>shd+
@@ -270,6 +313,59 @@ const S=[
 ];
 const $=id=>document.getElementById(id);
 let i=0,sound=false,shot=false;
+/* ---- 2台ならべ：左＝お客様、右＝店員さん。左の「はい」で右に呼び出しが届く ---- */
+const wide=matchMedia('(min-width:900px) and (min-height:480px)');
+const pairOn=()=>wide.matches&&!shot;
+const WAIT=()=>shd+`<div class="idlebox">${BELL}呼び出しを待っています</div>`;
+const P=[
+ {l:'c1',n:'① つなぐ',to:1},
+ {l:'c2',n:'② 話して会計',to:2},
+ {l:'c3',n:'③ 止まった理由',to:3},
+ {l:'c4',n:'④ 10秒でひと声',to:4},
+ {l:'c4',r:'s1',v:'s1',call:1,n:'⑤ 店員さんに届く',to:5,t:'理由ごと<br>すぐ届く'},
+ {l:'c5',r:'s2',n:'⑥ 店員さんが来る',to:6,t:'理由を知って<br>向かう',back:1},
+ {l:'c6',r:'s3',n:'⑦ 支払い・記録',to:8,t:'解決した',back:1},
+ {l:'c4b',n:'④\' 自分でやってみる',to:9,from:3},
+ null,
+ {l:'c6',n:'⑤ 支払い',to:8,from:7}
+];
+let j=0;
+function goP(n){
+  if(!P[n]){home();return}
+  j=n;renderP();const v=byId(P[j].v||P[j].l);say(v.id,v.say);
+}
+function renderP(){
+  const s=P[j],L=byId(s.l),R=s.r&&byId(s.r);
+  $('cover').hidden=true;$('stage').hidden=false;$('ctrl').hidden=false;
+  const fr=(h,st)=>`<div class="frame${st?' st':''}"><div class="ph"><div class="island"></div><div class="sb"><span>9:41</span><span>●●● 5G</span></div><div class="body">${h}</div></div></div>`;
+  $('dev').innerHTML=`<div class="pair"><div class="side" id="pl"><div class="ttl zen">お客様のスマホ</div>${fr(L.h())}</div>`+
+    `<div class="link2 zen${s.back?' back':''}${s.t?'':' idle'}" aria-live="polite"><p>${s.t||'つながっています'}</p><svg viewBox="0 0 200 60" aria-hidden="true"><path class="ln" d="M8 30H172"/><path class="hd" d="M160 8l28 22-28 22"/></svg></div>`+
+    `<div class="side st" id="pr"><div class="ttl zen">店員さんのスマホ</div>${fr(R?R.h():WAIT(),1)}</div></div>`;
+  const act=$(s.call||s.r==='s2'?'pr':'pl');
+  for(const b of $('dev').querySelectorAll('.btn,.mic span')){
+    const live=act.contains(b);
+    if(live){b.tabIndex=0;b.setAttribute('role','button');if(b.closest('.mic'))b.setAttribute('aria-label','話す')}
+  }
+  const hot=act.querySelector('.btn:not([data-q]),.mic span');if(hot)hot.classList.add('hot');
+  if(s.call){const [y,no]=$('pl').querySelectorAll('.btn');y.textContent='店員さんを呼んでいます…';y.style.fontSize='22px';no.classList.add('off')}
+  $('cnt').textContent=s.n;$('nextBtn').textContent=P[s.to]?'次へ ▶':'表紙へ ▶';
+  $('ctrl').querySelector('.note').textContent='※デモ用。光っているボタンを押すと進みます';
+  fit();
+}
+function pick(t){for(const b of t.parentNode.children){b.classList.remove('hot');b.classList.toggle('sel',b===t);b.classList.toggle('dim',b!==t)}const f=t.closest('.q').querySelector('.foot');f.textContent='ありがとうございます'}
+$('dev').addEventListener('click',e=>{
+  if(!pairOn())return;
+  const t=e.target.closest('.btn,.mic span');if(!t||!t.hasAttribute('role'))return;
+  if(t.dataset.q){pick(t);return}
+  goP(t.dataset.go==='c4b'?7:P[j].to);
+});
+$('dev').addEventListener('keydown',e=>{if(pairOn()&&(e.key==='Enter'||e.key===' ')&&e.target.matches('[role=button]')){e.preventDefault();e.stopPropagation();e.target.click()}});
+/* 画面の幅が変わったら、同じ場面のまま1台／2台を切りかえる */
+wide.addEventListener('change',()=>{
+  if($('stage').hidden||shot)return;
+  if(wide.matches){const id=S[i].id;j=Math.max(0,P.findIndex(x=>x&&(x.r===id||x.l===id)));renderP()}
+  else{i=S.indexOf(byId(P[j].call?'s1':P[j].l));render()}
+});
 function render(){
   const s=S[i];
   $('cover').hidden=true;$('stage').hidden=false;$('ctrl').hidden=false;
@@ -277,7 +373,8 @@ function render(){
   const main=S.filter(x=>!x.branch),pos=s.branch?(main.indexOf(S[i-1])+1)+'\'':main.indexOf(s)+1;
   $('cnt').textContent=`${s.f} ${s.n}（${pos}/${main.length}）`;
   $('nextBtn').textContent=i===S.length-1?'表紙へ ▶':'次へ ▶';
-  $('ph').addEventListener('click',e=>{const t=e.target.closest('[data-go]');t?go(S.indexOf(byId(t.dataset.go))):fwd()});
+  $('ctrl').querySelector('.note').textContent='※デモ用。画面をタップしても次へ進みます';
+  $('ph').addEventListener('click',e=>{const q=e.target.closest('[data-q]');if(q){pick(q);return}const t=e.target.closest('[data-go]');t?go(S.indexOf(byId(t.dataset.go))):fwd()});
   fit();
 }
 const byId=id=>S.find(x=>x.id===id);
@@ -293,7 +390,18 @@ function fit(){
 const AUD_BASE='https://d8j0ntlcm91z4.cloudfront.net/user_3G9ZxfVS1ImmZVifHvVh28oT03l/';
 const AUD={'_on':'hf_20261216_052102_8b05eb4d-e0d9-4bea-adec-9e0e8c051220.mp3',c1:'hf_20261216_052101_693e7218-a3fd-483a-9b03-9ac793677b40.mp3',c2:'hf_20261216_052126_0724e7e1-9b9a-47da-919d-cc3ea0b3fa1d.mp3',c3:'hf_20261216_051054_49f6ebad-3c15-4c68-92a6-cf1ba4bb9f29.mp3',c4:'hf_20261216_052127_7557951e-bbef-4da4-b87e-698607e0ac55.mp3',c4b:'hf_20261216_052151_2851b6bb-ddb0-434e-bfca-a67d9768c1fe.mp3',c5:'hf_20261216_052204_776fac15-47fc-42f7-ba1f-55bc16e7861a.mp3',c6:'hf_20261216_052221_4b29b1d5-8c08-4ca4-9c71-f73e298dd769.mp3',s1:'hf_20261216_052226_cbadd356-1976-4da4-8b45-d89dd12b55e9.mp3'};
 const audCache={};let cur=null;
-function aud(k){if(!AUD[k])return null;if(!audCache[k]){const a=new Audio(AUD_BASE+AUD[k]);a.preload='auto';audCache[k]=a}return audCache[k]}
+/* 声は同じ場所の audio/ から読む。なければHiggsfieldのサーバー、それもだめなら機械の声 */
+function aud(k){
+  if(!AUD[k])return null;
+  if(!audCache[k]){
+    const a=new Audio('audio/'+AUD[k]);a.preload='auto';audCache[k]=a;
+    a.addEventListener('error',()=>{
+      if(!a._remote){a._remote=true;a.src=AUD_BASE+AUD[k];a.load();if(cur===a)a.play().catch(()=>{})}
+      else{a._dead=true;if(cur===a)tts(a._text)}
+    });
+  }
+  return audCache[k];
+}
 function stopAll(){try{if(cur){cur.pause();cur.currentTime=0}}catch(e){}cur=null;try{speechSynthesis.cancel()}catch(e){}}
 function tts(t){
   if(!t||!('speechSynthesis' in window))return;
@@ -302,10 +410,9 @@ function tts(t){
 }
 function say(k,t){
   if(!sound||!t)return;stopAll();
-  const a=aud(k);if(!a){tts(t);return}
-  cur=a;let fell=false;const fb=()=>{if(!fell&&cur===a){fell=true;tts(t)}};
-  a.onerror=fb;try{a.currentTime=0}catch(e){}
-  const p=a.play();if(p&&p.catch)p.catch(fb);
+  const a=aud(k);if(!a||a._dead){tts(t);return}
+  cur=a;a._text=t;try{a.currentTime=0}catch(e){}
+  const p=a.play();if(p&&p.catch)p.catch(e=>{if(e.name==='NotAllowedError'&&cur===a)tts(t)});
 }
 function preload(){for(const k in AUD)aud(k)}
 function home(){$('stage').hidden=true;$('ctrl').hidden=true;$('cover').hidden=false;stopAll()}
@@ -315,13 +422,14 @@ function setSound(on){
   if(on)preload();else stopAll()
 }
 $('sndBig').addEventListener('click',()=>{setSound(!sound);if(sound)say('_on','音が出ます')});
-$('sndSmall').addEventListener('click',()=>{setSound(!sound);if(sound)say(S[i].id,S[i].say)});
-$('startBtn').addEventListener('click',()=>go(0));
-$('jumpC').addEventListener('click',()=>go(0));
-$('jumpS').addEventListener('click',()=>go(S.indexOf(byId('s1'))));
-$('nextBtn').addEventListener('click',fwd);
+$('sndSmall').addEventListener('click',()=>{setSound(!sound);if(sound){const v=pairOn()?byId(P[j].v||P[j].l):S[i];say(v.id,v.say)}});
+$('startBtn').addEventListener('click',()=>pairOn()?goP(0):go(0));
+$('jumpC').addEventListener('click',()=>pairOn()?goP(0):go(0));
+$('jumpS').addEventListener('click',()=>pairOn()?goP(4):go(S.indexOf(byId('s1'))));
+$('nextBtn').addEventListener('click',()=>pairOn()?goP(P[j].to):fwd());
 $('homeBtn').addEventListener('click',home);
 addEventListener('keydown',e=>{if($('stage').hidden)return;
+  if(pairOn()){if(e.key==='ArrowRight')goP(P[j].to);if(e.key==='ArrowLeft'&&j>0)goP(P[j].from??j-1);return}
   if(e.key==='ArrowRight'||((e.key==='Enter'||e.key===' ')&&e.target.id==='ph')){e.preventDefault();fwd()}
   if(e.key==='ArrowLeft'&&i>0){let n=i-1;if(S[n].branch&&!S[i].branch)n--;go(n)}});
 addEventListener('resize',fit);
@@ -330,7 +438,7 @@ function fromHash(){
   if(location.hash==='#shot-cover'){document.body.classList.add('covershot');return}
   const m=location.hash.slice(1).match(/^(shot-)?([cs]\d[b]?)$/);if(!m)return;
   shot=!!m[1];document.body.classList.toggle('shot',shot);
-  const n=S.findIndex(s=>s.id===m[2]);if(n>=0){i=n;render()}
+  const n=S.findIndex(s=>s.id===m[2]);if(n>=0){i=n;if(pairOn()){j=Math.max(0,P.findIndex(x=>x&&(x.r===S[n].id||x.l===S[n].id)));renderP()}else render()}
 }
 addEventListener('hashchange',fromHash);fromHash();
 if(document.fonts)document.fonts.ready.then(fit);

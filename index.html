@@ -56,7 +56,9 @@ button:focus-visible{outline:3px solid var(--em);outline-offset:3px}
 .snd{border:2px solid var(--navy);background:var(--bar);border-radius:999px;padding:6px 16px;min-height:44px;font-size:16px}
 .snd[aria-pressed=true]{background:var(--navy);color:#fff}
 .jump button{border:0;background:none;text-decoration:underline;padding:6px 4px;min-height:44px;color:var(--fg);font-size:14px}
+.how{margin:0;font-size:16px;font-weight:700;color:var(--em)}  /* v3.4（12/25 質問403） */
 .small{font-size:13px;color:var(--sub);margin:0}
+@media (max-width:600px){.cover{gap:8px;padding:14px 18px 10px}}
 @media (min-width:601px){.cover{gap:14px}.hl{font-size:36px}.chara{width:250px}}
 body.covershot .cover{min-height:100vh}
 </style>
@@ -94,6 +96,7 @@ body.covershot .cover{min-height:100vh}
     <span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
     <span class="lb">話しかけてみる ▶</span>
   </button>
+  <p class="how">声は聞き取りません。ボタンで進みます</p>
   <div class="ex"><span>たとえば</span><span class="c">「袋1枚ください」</span><span class="c">「なんで止まったの？」</span></div>
   <div class="cbot">
     <button class="snd zen" id="sndBig" aria-pressed="false">🔊 音を出す</button>

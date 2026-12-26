@@ -6,7 +6,7 @@
 <title>レジコン（試作品）</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&family=Zen+Maru+Gothic:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 /* v3（12/22・質問345）：レジの声を画面の主役に（文字23→34px、にっこり顔46→92px）。まんなかの空きを埋めた。言葉は増やしていない */
 /* v2（12/18）：「40〜60代が焦っていても、ひと目でわかる」を軸に見た目を作り込み
@@ -14,14 +14,15 @@
    - 1画面の言葉を減らす（同じことを2回言わない）
    - 状態を色で見分ける：つながっている／終わった＝緑、止まった＝オレンジ、レジの声＝水色
    - レジの声の欄に、表紙のにっこり顔のレジを小さく入れる
-   COLOUR and TYPE: 紺#1f3b70＝機械、オレンジ#e8692a＝人・注意、強調#d04a1f＋黄色マーカー。ロゴDela Gothic One、見出しZen Maru Gothic、本文Noto Sans JP */
+   COLOUR and TYPE: 紺#1f3b70＝機械、オレンジ#e8692a＝人・注意、強調#d04a1f＋黄色マーカー。ロゴ「レジコン」だけDela Gothic One、ほかは全部Noto Sans JP（12/25） */
 :root{color-scheme:light;--navy:#1f3b70;--orange:#e8692a;--em:#d04a1f;--mk:#ffe680;--sky:#e8f4fc;--skyb:#7cc0e8;--green:#2fb36a;--greend:#1d8a4b;--paper:#f6f8fb;
   --bg:#eaf2fb;--fg:#1f3b70;--sub:#4a5f7a;--bar:#fff}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--fg);font:16px/1.55 "Noto Sans JP","Noto Sans CJK JP",system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
-.zen{font-family:"Zen Maru Gothic","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-weight:700}
-.logo{font-family:"Dela Gothic One","Zen Maru Gothic","Noto Sans CJK JP",sans-serif;font-weight:400;letter-spacing:.02em}
+.zen{font-weight:700}
+.num{font-weight:900}
+.logo{font-family:"Dela Gothic One","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-weight:400;letter-spacing:.02em}
 button{font:inherit;cursor:pointer;color:inherit}
 button:focus-visible{outline:3px solid var(--em);outline-offset:3px}
 [hidden]{display:none!important}
@@ -55,7 +56,9 @@ button:focus-visible{outline:3px solid var(--em);outline-offset:3px}
 .snd{border:2px solid var(--navy);background:var(--bar);border-radius:999px;padding:6px 16px;min-height:44px;font-size:16px}
 .snd[aria-pressed=true]{background:var(--navy);color:#fff}
 .jump button{border:0;background:none;text-decoration:underline;padding:6px 4px;min-height:44px;color:var(--fg);font-size:14px}
+.how{margin:0;font-size:16px;font-weight:700;color:var(--em)}  /* v3.4（12/25 質問403） */
 .small{font-size:13px;color:var(--sub);margin:0}
+@media (max-width:600px){.cover{gap:8px;padding:14px 18px 10px}}
 @media (min-width:601px){.cover{gap:14px}.hl{font-size:36px}.chara{width:250px}}
 body.covershot .cover{min-height:100vh}
 </style>
@@ -93,6 +96,7 @@ body.covershot .cover{min-height:100vh}
     <span class="ring"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></span>
     <span class="lb">話しかけてみる ▶</span>
   </button>
+  <p class="how">声は聞き取りません。ボタンで進みます</p>
   <div class="ex"><span>たとえば</span><span class="c">「袋1枚ください」</span><span class="c">「なんで止まったの？」</span></div>
   <div class="cbot">
     <button class="snd zen" id="sndBig" aria-pressed="false">🔊 音を出す</button>
@@ -297,12 +301,12 @@ const S=[
   ok('お支払いが終わりました')+
   '<div class="q"><b>止まった理由は、わかりましたか？</b><div class="two"><span class="btn navy" data-q="1">はい</span><span class="btn" data-q="1">いいえ</span></div><div class="foot" style="margin-top:6px">止まった人だけに聞きます</div></div>'},
  {id:'s1',f:'店員さんのアプリ',n:'① 呼び出し',st:1,say:'3番レジ。袋の中の重さが合いません。お客様が、はい、と答えました。',h:()=>shd+
-  '<div class="callc"><span class="lb">🔊 呼び出し（声でもお知らせ）</span><div class="no logo">3番レジ</div><small>お客様が「はい」と答えました</small></div>'+
+  '<div class="callc"><span class="lb">🔊 呼び出し（声でもお知らせ）</span><div class="no num">3番レジ</div><small>お客様が「はい」と答えました</small></div>'+
   '<div class="card grow"><span class="lb">止まった理由</span><p class="big">袋の中の重さが<wbr>合わない</p></div>'+
   '<div class="card"><span class="lb">お客様に伝えてあること</span><p class="fix" style="font-weight:500">「理由は店員さんに<br>伝えてあります」</p></div>'+
   '<div class="end"><span class="btn or">向かいます</span></div>'},
  {id:'s2',f:'店員さんのアプリ',n:'② 理由とひと言の例',st:1,say:'',h:()=>shd+
-  '<div class="card"><div class="no2 logo">3番レジ</div><b class="why2">袋の中の重さが合わない</b></div>'+
+  '<div class="card"><div class="no2 num">3番レジ</div><b class="why2">袋の中の重さが合わない</b></div>'+
   '<div class="hint"><span class="lb">お客様へのひと言の例</span><p>「最後の商品を<wbr>袋の奥に入れれば<wbr>大丈夫ですよ。<wbr>よくあることです」</p><div class="foot" style="text-align:left;margin-top:6px">新人さんでも、同じひと言が言えます</div></div>'+
   '<div class="card"><span class="lb">直し方</span><ol class="steps"><li>袋の中の商品を奥まで入れる</li><li>レジの画面で「つづける」を押す</li></ol></div>'+
   '<div class="end"><span class="btn gr">解決した</span></div>'},
